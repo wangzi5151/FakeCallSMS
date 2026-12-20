@@ -3,6 +3,11 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
+# 发行签名（绝不入库）
+keystore.properties
+*.keystore
+*.jks
+
 # Android Studio / IDEA
 *.iml
 .idea/

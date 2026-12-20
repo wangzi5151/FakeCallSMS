@@ -84,6 +84,21 @@ bash build.sh
 
 > 在 **arm64 Linux** 上构建时，SDK 自带的 `aapt2`/`zipalign` 是 x86_64 二进制无法运行，脚本会自动优先使用 PATH 中的原生版本（Debian/Ubuntu：`apt install aapt zipalign`）。
 
+### 方式三：发行版（release）
+
+```bash
+# 1. 准备签名（已配置好则跳过）：根目录放 keystore.properties（已 gitignore，勿提交）
+#    storeFile=release.keystore
+#    storePassword=***
+#    keyAlias=release
+#    keyPassword=***
+# 2. 构建
+./gradlew assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk（已签名、无 debuggable）
+```
+
+正式发行产物统一发布在 [Releases](../../releases) 页面。
+
 ### CI
 
 推送后 GitHub Actions（[.github/workflows/build.yml](.github/workflows/build.yml)）会同时跑 Gradle 与 `build.sh` 两条构建链，APK 以 Artifact 形式提供下载。
