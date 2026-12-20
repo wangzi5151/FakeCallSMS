@@ -22,11 +22,6 @@ public class FakeConnection extends Connection {
         setAudioModeIsVoip(false);
     }
 
-    public ConnectionRequest getRequest() {
-        return request;
-    }
-
-    /** 系统要求应用显示来电 UI（self-managed 由应用负责显示）。 */
     @Override
     public void onShowIncomingCallUi() {
         Log.d(TAG, "onShowIncomingCallUi");

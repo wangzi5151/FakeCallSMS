@@ -67,7 +67,7 @@ public class FakeCallConnectionService extends ConnectionService {
         conn.setRinging();
 
         CallController controller = CallController.get(this);
-        controller.onConnectionCreated(conn);
+        controller.onConnectionCreated(conn, number, display, timeout);
         return conn;
     }
 

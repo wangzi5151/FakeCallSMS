@@ -111,13 +111,6 @@ public final class CallNotifier {
         }
     }
 
-    public static void cancelMissed(Context ctx) {
-        NotificationManager nm = manager(ctx);
-        if (nm != null) {
-            nm.cancel(MISSED_NOTIF_ID);
-        }
-    }
-
     private static String displayName(String name, String number) {
         if (name != null && !name.isEmpty()) {
             return name;

@@ -123,6 +123,24 @@ public class MainActivity extends Activity {
                 triggerSms(true);
             }
         });
+        findViewById(R.id.btn_cancel_call).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                CallScheduler.cancel(MainActivity.this);
+                Toast.makeText(MainActivity.this, R.string.toast_scheduled_canceled,
+                        Toast.LENGTH_SHORT).show();
+                refreshStatus();
+            }
+        });
+        findViewById(R.id.btn_cancel_sms).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SmsScheduler.cancel(MainActivity.this);
+                Toast.makeText(MainActivity.this, R.string.toast_scheduled_canceled,
+                        Toast.LENGTH_SHORT).show();
+                refreshStatus();
+            }
+        });
         findViewById(R.id.btn_default_sms).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -220,11 +238,24 @@ public class MainActivity extends Activity {
         refreshStatus();
     }
 
+    /** 来电/短信的 UI 都依赖通知，未开启时引导授予并阻止触发。 */
+    private boolean ensureNotifications() {
+        if (Perm.notificationsEnabled(this)) {
+            return true;
+        }
+        Toast.makeText(this, R.string.toast_notifications_needed, Toast.LENGTH_LONG).show();
+        Perm.request(this, REQ_RUNTIME_PERMS);
+        return false;
+    }
+
     // ================================================================
     // 来电
     // ================================================================
 
     private void triggerCall(boolean scheduled) {
+        if (!ensureNotifications()) {
+            return;
+        }
         String number = callNumber.getText().toString().trim();
         if (number.isEmpty()) {
             Toast.makeText(this, R.string.toast_need_number, Toast.LENGTH_SHORT).show();
@@ -263,6 +294,9 @@ public class MainActivity extends Activity {
     // ================================================================
 
     private void triggerSms(boolean scheduled) {
+        if (!ensureNotifications()) {
+            return;
+        }
         String number = smsNumber.getText().toString().trim();
         String body = smsBody.getText().toString();
         if (body.trim().isEmpty()) {
@@ -402,6 +436,10 @@ public class MainActivity extends Activity {
         StringBuilder s = new StringBuilder();
         s.append("Shizuku：").append(shizukuStatusText()).append('\n');
         s.append("精确闹钟：").append(CallScheduler.canExact(this) ? "允许" : "未允许").append('\n');
+        s.append("全屏来电界面：")
+                .append(Perm.canUseFullScreenIntent(this)
+                        ? "可用" : "受限（允许全屏通知或用 Shizuku 放行）")
+                .append('\n');
         s.append("默认短信应用：")
                 .append(SmsController.isDefaultSmsApp(this) ? "是" : "否（仅通知/需 Shizuku 写库）")
                 .append('\n');

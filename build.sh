@@ -144,8 +144,8 @@ sed "s|<manifest |<manifest package=\"$PKG\" |" app/src/main/AndroidManifest.xml
   --java "$GEN" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 1 \
-  --version-name "1.0.0" \
+  --version-code 2 \
+  --version-name "1.1.0" \
   -o "$APK_BASE"
 
 # ---------------- 2. 编译 Java ----------------

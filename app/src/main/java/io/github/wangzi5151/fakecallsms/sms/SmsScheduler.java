@@ -76,8 +76,9 @@ public final class SmsScheduler {
 
         if (at > System.currentTimeMillis() + 1000) {
             schedule(ctx, at, number, body);
-        } else {
+        } else if (at > System.currentTimeMillis() - 60_000) {
             SmsController.deliver(ctx, number, body, null);
         }
+        // 过期超过 60 秒的定时短信直接丢弃
     }
 }

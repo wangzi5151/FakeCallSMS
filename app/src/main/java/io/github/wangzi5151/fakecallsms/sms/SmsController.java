@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 import io.github.wangzi5151.fakecallsms.MainActivity;
 import io.github.wangzi5151.fakecallsms.R;
 import io.github.wangzi5151.fakecallsms.util.Channels;
+import io.github.wangzi5151.fakecallsms.util.Prefs;
 import io.github.wangzi5151.fakecallsms.util.ShizukuHelper;
 
 /**
@@ -99,15 +100,24 @@ public final class SmsController {
             writeStatus = insertSms(ctx, number, body)
                     ? "已写入系统短信库" : "写入系统短信库失败";
         } else if (ShizukuHelper.authorized()) {
-            // adb/root Shizuku：appops 放行后即可写入（无需设为默认短信应用）
-            ShizukuHelper.Result r = ShizukuHelper.exec(new String[]{
-                    "appops", "set", ctx.getPackageName(), "write_sms", "allow"});
-            if (r != null && r.ok() && insertSms(ctx, number, body)) {
+            // adb/root Shizuku：appops 放行后即可写入（无需设为默认短信应用）。
+            // 成功放行后记到 Prefs，避免每次都重跑 appops；insert 失败时再重试一次。
+            boolean cached = Prefs.bool(ctx, Prefs.SMS_APPOPS_GRANTED, false);
+            if (cached && insertSms(ctx, number, body)) {
                 writeStatus = "Shizuku 放行后已写入系统短信库";
-            } else if (insertSms(ctx, number, body)) {
-                writeStatus = "已写入系统短信库";
             } else {
-                writeStatus = "未写入短信库（可设为默认短信应用或用 Shizuku 放行）";
+                ShizukuHelper.Result r = ShizukuHelper.exec(new String[]{
+                        "appops", "set", ctx.getPackageName(), "write_sms", "allow"});
+                if (r != null && r.ok()) {
+                    Prefs.putBool(ctx, Prefs.SMS_APPOPS_GRANTED, true);
+                    writeStatus = insertSms(ctx, number, body)
+                            ? "Shizuku 放行后已写入系统短信库"
+                            : "Shizuku 已放行但写入失败";
+                } else {
+                    writeStatus = insertSms(ctx, number, body)
+                            ? "已写入系统短信库"
+                            : "未写入短信库（可设为默认短信应用或用 Shizuku 放行）";
+                }
             }
         } else {
             writeStatus = "未写入短信库（需设为默认短信应用或 Shizuku）";
@@ -179,13 +189,6 @@ public final class SmsController {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
             nm.notify(NOTIF_ID, b.build());
-        }
-    }
-
-    public static void cancelNotification(Context ctx) {
-        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) {
-            nm.cancel(NOTIF_ID);
         }
     }
 }

@@ -49,7 +49,12 @@ public final class Perm {
         a.requestPermissions(runtimePermissions(), requestCode);
     }
 
-    public static boolean hasCoreCallPermissions(Context c) {
-        return notificationsEnabled(c) && has(c, Manifest.permission.WRITE_CALL_LOG);
+    /** Android 14+ 检查「全屏 Intent」权限是否可用（被系统关掉时锁屏来电不会全屏）。 */
+    public static boolean canUseFullScreenIntent(Context c) {
+        if (Build.VERSION.SDK_INT < 34) {
+            return true;
+        }
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        return nm != null && nm.canUseFullScreenIntent();
     }
 }

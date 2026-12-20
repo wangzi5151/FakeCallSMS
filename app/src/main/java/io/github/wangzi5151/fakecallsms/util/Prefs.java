@@ -23,6 +23,8 @@ public final class Prefs {
     public static final String PENDING_SMS_AT = "pending_sms_at";
     public static final String PENDING_SMS_NUMBER = "pending_sms_number";
     public static final String PENDING_SMS_BODY = "pending_sms_body";
+    // Shizuku 已成功放行 write_sms 的缓存标记
+    public static final String SMS_APPOPS_GRANTED = "sms_appops_granted";
 
     private static final String FILE = "fake_call_sms";
 
@@ -59,5 +61,13 @@ public final class Prefs {
 
     public static void remove(Context c, String key) {
         sp(c).edit().remove(key).apply();
+    }
+
+    public static boolean bool(Context c, String key, boolean def) {
+        return sp(c).getBoolean(key, def);
+    }
+
+    public static void putBool(Context c, String key, boolean value) {
+        sp(c).edit().putBoolean(key, value).apply();
     }
 }

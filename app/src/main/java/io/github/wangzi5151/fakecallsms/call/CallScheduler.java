@@ -89,8 +89,10 @@ public final class CallScheduler {
 
         if (at > System.currentTimeMillis() + 1000) {
             schedule(ctx, at, number, name, timeout);
-        } else {
+        } else if (at > System.currentTimeMillis() - 60_000) {
+            // 过期 60 秒内视为“刚错过”，立即补发
             CallController.get(ctx).startIncomingCall(number, name, timeout);
         }
+        // 过期更久的任务直接丢弃，避免开机后突兀地弹出来电
     }
 }

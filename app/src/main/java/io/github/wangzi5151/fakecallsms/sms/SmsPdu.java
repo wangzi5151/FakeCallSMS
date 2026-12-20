@@ -107,7 +107,8 @@ public final class SmsPdu {
         int offsetQuarters = cal.get(Calendar.ZONE_OFFSET) / (15 * 60 * 1000);
         boolean negative = offsetQuarters < 0;
         int abs = Math.abs(offsetQuarters);
-        int tz = (negative ? 0x08 : 0x00) | ((abs / 10) << 4) | (abs % 10);
+        // 半八位组：低半字节=十位（符号位占低半字节 bit3），高半字节=个位。例：UTC+8 → 32 刻 → 0x23
+        int tz = (negative ? 0x08 : 0x00) | ((abs % 10) << 4) | (abs / 10);
 
         return new byte[]{
                 bcd(year), bcd(month), bcd(day),
@@ -116,8 +117,7 @@ public final class SmsPdu {
     }
 
     private static byte bcd(int v) {
-        int hi = (v / 10) & 0x0F;
-        int lo = v % 10;
-        return (byte) ((hi << 4) | lo);
+        // 半八位组：低半字节为十位，高半字节为个位（例：23 → 0x32）
+        return (byte) (((v % 10) << 4) | (v / 10));
     }
 }

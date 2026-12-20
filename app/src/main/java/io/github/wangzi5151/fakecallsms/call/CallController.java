@@ -1,7 +1,5 @@
 package io.github.wangzi5151.fakecallsms.call;
 
-import android.app.Notification;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Person;
 import android.content.ComponentName;
@@ -77,7 +75,6 @@ public final class CallController {
     private int ringTimeoutSec = 15;
     private boolean answered;
     private boolean ended = true;
-    private long ringingSince;
     private long activeSince;
 
     private MediaPlayer ringtone;
@@ -153,7 +150,11 @@ public final class CallController {
                 .setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
                 .setShortDescription(app.getString(R.string.section_call))
                 .build();
-        tm.registerPhoneAccount(account);
+        try {
+            tm.registerPhoneAccount(account);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "registerPhoneAccount failed", e);
+        }
     }
 
     /** 触发一通模拟来电（走系统 Telecom 框架）。 */
@@ -167,7 +168,6 @@ public final class CallController {
         this.ringTimeoutSec = Math.max(3, ringTimeoutSec);
         this.answered = false;
         this.ended = false;
-        this.ringingSince = SystemClock.elapsedRealtime();
         this.activeSince = 0;
 
         ensureAccount();
@@ -207,11 +207,18 @@ public final class CallController {
     // ConnectionService 回调
     // ================================================================
 
-    void onConnectionCreated(FakeConnection conn) {
+    /**
+     * 连接建立：一律以 ConnectionRequest 里的 extras 为准（进程可能在任何时刻被重建，
+     * 内存中的字段不可信）。
+     */
+    void onConnectionCreated(FakeConnection conn, String number, String name, int timeoutSec) {
         this.connection = conn;
+        this.number = number == null ? "" : number.trim();
+        this.name = resolveName(this.number, name);
+        this.ringTimeoutSec = Math.max(3, timeoutSec);
         this.answered = false;
         this.ended = false;
-        this.ringingSince = SystemClock.elapsedRealtime();
+        this.activeSince = 0;
 
         startRinging();
         showIncomingUi();
@@ -334,9 +341,8 @@ public final class CallController {
         if (name != null && !name.isEmpty()) {
             v.put(CallLog.Calls.CACHED_NAME, name);
         }
-        PhoneAccountHandle handle = accountHandle();
-        v.put(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME, handle.getComponentName().flattenToString());
-        v.put(CallLog.Calls.PHONE_ACCOUNT_ID, handle.getId());
+        // 注意：不写 PHONE_ACCOUNT_COMPONENT_NAME/ID —— 指向 self-managed 伪账户会让
+        // 部分拨号器标成未知/SIM 异常，甚至过滤掉该记录。
         try {
             app.getContentResolver().insert(CallLog.Calls.CONTENT_URI, v);
         } catch (RuntimeException e) {
@@ -383,6 +389,13 @@ public final class CallController {
     }
 
     private void postIncomingNotification() {
+        if (!Perm.notificationsEnabled(app)) {
+            // 通知被禁用（权限被拒或渠道关闭）：通知/全屏 Intent 都发不出去，
+            // 直接拉起应用内来电界面兜底。
+            Log.w(TAG, "notifications disabled, fallback to direct activity");
+            InCallActivity.launch(app, InCallActivity.MODE_RINGING);
+            return;
+        }
         android.app.Notification n = CallNotifier.incoming(
                 app, name, number,
                 actionIntent(CallActionReceiver.ACTION_ANSWER),
@@ -423,6 +436,14 @@ public final class CallController {
             fgStarted = true;
         } catch (RuntimeException e) {
             Log.w(TAG, "startForeground failed: " + e.getMessage());
+            fgStarted = false;
+            try {
+                // 若 startForegroundService() 已成但 startForeground() 失败，
+                // 立刻 stopSelf 取消系统的 5 秒义务，避免 RemoteServiceException 崩进程。
+                svc.stopSelf();
+            } catch (RuntimeException ignored) {
+                // ignore
+            }
         }
     }
 
@@ -546,6 +567,13 @@ public final class CallController {
                             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build())
+                    // 必须有 listener：Android 8+ 对无 listener 的请求会抛 IllegalArgumentException
+                    .setOnAudioFocusChangeListener(new AudioManager.OnAudioFocusChangeListener() {
+                        @Override
+                        public void onAudioFocusChange(int focusChange) {
+                            // 忽略焦点变化
+                        }
+                    })
                     .build();
             am.requestAudioFocus(focusRequest);
         } catch (Exception e) {

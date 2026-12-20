@@ -16,6 +16,9 @@
     <string name="btn_call_schedule">定时来电</string>
     <string name="btn_sms_now">立即发送</string>
     <string name="btn_sms_schedule">定时发送</string>
+    <string name="btn_cancel_call_schedule">取消定时来电</string>
+    <string name="btn_cancel_sms_schedule">取消定时短信</string>
+    <string name="toast_notifications_needed">通知权限未开启，无法显示来电界面/短信通知。请先授予通知权限</string>
     <string name="btn_request_permissions">申请权限</string>
     <string name="btn_become_default_sms">设为默认短信应用</string>
     <string name="btn_exact_alarm">允许精确闹钟</string>
