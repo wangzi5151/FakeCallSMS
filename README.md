@@ -1,5 +1,8 @@
 # 模拟来电短信 (FakeCallSMS)
 
+> 📦 **本项目已归档（Archived）· 2026-12-20**
+> 仓库已转为只读，停止功能更新与 issue 维护。已有源码、Release 安装包（[v1.1.0](../../releases/tag/v1.1.0)）仍可正常下载使用；如需继续开发请自行 Fork。
+
 在 Android 上**系统级**模拟来电与短信的开源应用：
 
 - **来电**：接入系统 Telecom 框架（self-managed `ConnectionService`），Android 12+ 显示与真实来电一致的**系统全屏来电界面**（接听/拒接按钮由系统渲染），可循环响铃、震动、写入系统通话记录；
