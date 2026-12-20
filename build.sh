@@ -25,13 +25,22 @@ if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
   exit 1
 fi
 
-ANDROID_JAR="$(ls -d "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
+# 优先固定 android-34（与 build.gradle 的 compileSdk 一致），否则取最高版本
+if [ -f "$SDK/platforms/android-34/android.jar" ]; then
+  ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+else
+  ANDROID_JAR="$(ls -d "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
+fi
 if [ -z "$ANDROID_JAR" ]; then
   echo "错误：SDK 中没有 platforms/android-*/android.jar" >&2
   exit 1
 fi
 
-BT="$(ls -d "$SDK"/build-tools/*/ 2>/dev/null | sort -V | tail -1)"
+if [ -d "$SDK/build-tools/34.0.0" ]; then
+  BT="$SDK/build-tools/34.0.0/"
+else
+  BT="$(ls -d "$SDK"/build-tools/*/ 2>/dev/null | sort -V | tail -1)"
+fi
 D8="$BT/d8"
 APKSIGNER="$BT/apksigner"
 # zipalign：优先 PATH 中的原生版本（arm64 环境 SDK 自带的是 x86）
