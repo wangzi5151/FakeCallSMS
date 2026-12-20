@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IDEA
+*.iml
+.idea/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Debug signing (自动生成)
+*.keystore
+
+# 构建产物
+dist/
+build-manual/
+libs/
+*.apk
+*.ap_
+*.dex
+
+# 系统
+.DS_Store

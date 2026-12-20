@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">模拟来电短信</string>
+
+    <!-- 主界面 -->
+    <string name="section_permissions">权限状态</string>
+    <string name="section_call">来电模拟（系统级）</string>
+    <string name="section_sms">短信模拟（系统级）</string>
+    <string name="hint_call_number">来电号码</string>
+    <string name="hint_call_name">来电显示名（可留空，留空则查联系人）</string>
+    <string name="hint_delay">延迟触发（秒）</string>
+    <string name="hint_ring_timeout">响铃超时未接听（秒）</string>
+    <string name="hint_sms_number">短信号码</string>
+    <string name="hint_sms_body">短信内容</string>
+    <string name="btn_call_now">立即来电</string>
+    <string name="btn_call_schedule">定时来电</string>
+    <string name="btn_sms_now">立即发送</string>
+    <string name="btn_sms_schedule">定时发送</string>
+    <string name="btn_request_permissions">申请权限</string>
+    <string name="btn_become_default_sms">设为默认短信应用</string>
+    <string name="btn_exact_alarm">允许精确闹钟</string>
+    <string name="label_status">状态</string>
+
+    <!-- 提示 -->
+    <string name="toast_call_started">模拟来电已触发</string>
+    <string name="toast_call_scheduled">已设置 %1$d 秒后来电</string>
+    <string name="toast_sms_delivered">模拟短信已触发</string>
+    <string name="toast_sms_scheduled">已设置 %1$d 秒后短信</string>
+    <string name="toast_need_number">请填写号码</string>
+    <string name="toast_need_body">请填写短信内容</string>
+    <string name="toast_call_log_denied">未授予通话记录权限，不写入系统通话记录</string>
+    <string name="toast_scheduled_canceled">已取消未触发的定时任务</string>
+
+    <!-- 权限状态 -->
+    <string name="perm_granted">已授予</string>
+    <string name="perm_denied">未授予</string>
+
+    <!-- 来电界面 -->
+    <string name="incall_incoming">来电中…</string>
+    <string name="incall_active">通话中</string>
+    <string name="btn_answer">接听</string>
+    <string name="btn_decline">拒接</string>
+    <string name="btn_hangup">挂断</string>
+    <string name="btn_mute">静音</string>
+    <string name="btn_speaker">免提</string>
+    <string name="desc_answer">接听来电</string>
+    <string name="desc_decline">拒接来电</string>
+
+    <!-- Shizuku -->
+    <string name="section_shizuku">Shizuku（可选，提升系统能力）</string>
+    <string name="shizuku_not_running">未检测到 Shizuku（请安装并启动）</string>
+    <string name="shizuku_unauthorized">Shizuku 运行中，未授权本应用</string>
+    <string name="shizuku_authorized_root">已授权（root 身份：可注入系统短信广播）</string>
+    <string name="shizuku_authorized_shell">已授权（adb 身份：可一键授权/写短信库）</string>
+    <string name="btn_shizuku_permission">授权 Shizuku</string>
+    <string name="btn_shizuku_setup">一键系统配置</string>
+    <string name="toast_shizuku_need">未检测到 Shizuku，请先安装并启动</string>
+    <string name="toast_shizuku_denied">Shizuku 授权被拒绝</string>
+    <string name="toast_shizuku_setup_done">Shizuku 配置完成：%1$s</string>
+    <string name="status_shizuku_result">上次 Shizuku 操作：%1$s</string>
+
+    <!-- 通知 -->
+    <string name="notif_channel_calls">模拟来电</string>
+    <string name="notif_channel_calls_desc">模拟来电的响铃与通话通知</string>
+    <string name="notif_channel_sms">模拟短信</string>
+    <string name="notif_channel_sms_desc">模拟短信到达通知</string>
+    <string name="notif_incoming">来电</string>
+    <string name="notif_ongoing">通话中</string>
+    <string name="notif_missed">未接来电</string>
+</resources>
